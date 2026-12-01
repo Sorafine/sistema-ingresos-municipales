@@ -38,6 +38,7 @@ nav button[aria-current] { color: #066751; border-color: var(--acento); }
 .fuentes { margin-top: 16px; }
 label { display: block; margin: 15px 0 5px; font-size: .9rem; font-weight: 650; }
 input, select { width: 100%; padding: 8px 10px; border: 1px solid #aebfc3; border-radius: 7px; background: white; color: var(--tinta); }
+input[type=checkbox] { width: auto; accent-color: var(--acento); margin: 0 4px 0 0; }
 select { appearance: none; padding-right: 29px; background: linear-gradient(45deg,transparent 50%,#36565a 50%) right 15px center/5px 5px no-repeat, linear-gradient(135deg,#36565a 50%,transparent 50%) right 10px center/5px 5px no-repeat, white; }
 .aux { color: var(--suave); margin: 8px 0 15px; font-size: .875rem; }
 .primario { width: 100%; background: #086b59; color: white; border: 0; border-radius: 7px; padding: 10px 16px; font-weight: 700; }

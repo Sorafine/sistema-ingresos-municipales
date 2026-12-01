@@ -69,9 +69,12 @@ class Panel:
                 WHERE carga=? AND numero>? ORDER BY numero LIMIT 500
             """, (carga, despues))]
 
-    def iniciar(self, fuente, anio):
-        if fuente not in ('todas', *FUENTES) or type(anio) is not int or not 2009 <= anio <= 2100:
+    def iniciar(self, fuente, anio, todos_anios=False):
+        if (fuente not in ('todas', *FUENTES) or type(todos_anios) is not bool
+                or (todos_anios and fuente not in ('todas', 'siaf'))
+                or (not todos_anios and (type(anio) is not int or not 2009 <= anio <= 2100))):
             raise ValueError('Selecciona una fuente y un año válidos.')
+        anio = None if todos_anios else anio
         with self.bloqueo, closing(self.conectar_historial()) as db, db:
             db.execute('BEGIN IMMEDIATE')
             if db.execute("SELECT 1 FROM cargas WHERE estado='en_curso'").fetchone():
@@ -84,7 +87,8 @@ class Panel:
 
     def ejecutar(self, carga, fuente, anio):
         comando = [sys.executable, '-u', '-X', 'utf8', str(RAIZ / 'ingesta.py'),
-                   '--fuente', fuente, '--anio', str(anio), '--directorio', str(self.datos)]
+                   '--fuente', fuente, '--directorio', str(self.datos)]
+        comando.extend(['--todos-anios'] if anio is None else ['--anio', str(anio)])
         codigo = 1
         with closing(self.conectar_historial()) as db:
             try:
@@ -213,7 +217,7 @@ class Solicitud(BaseHTTPRequestHandler):
             datos = json.loads(self.rfile.read(longitud))
             if not isinstance(datos, dict):
                 raise ValueError('Solicitud inválida.')
-            carga = self.server.panel.iniciar(datos.get('fuente'), datos.get('anio'))
+            carga = self.server.panel.iniciar(datos.get('fuente'), datos.get('anio'), datos.get('todos_anios', False))
         except (ValueError, UnicodeError) as exc:
             self.json({'error': str(exc)}, 400)
             return

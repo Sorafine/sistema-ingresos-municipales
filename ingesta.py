@@ -59,13 +59,15 @@ def recursos(fuente, anios, manual):
                 continue
             if fuente == 'siaf':
                 anio = nombre[:4]
-                if anio not in anios or 'diario' in nombre.lower():
+                if not re.fullmatch(r'[0-9]{4}', anio) or 'diario' in nombre.lower():
+                    continue
+                if anios is not None and anio not in anios:
                     continue
                 encontrados.add(anio)
             elif 'diccionario' in nombre.lower():
                 continue
             yield nombre, recurso['resource_url'], recurso.get('resource_download_url_zip')
-        if fuente == 'siaf' and anios - encontrados:
+        if fuente == 'siaf' and anios is not None and anios - encontrados:
             raise ValueError('SIAF sin archivo mensual para ' + ', '.join(sorted(anios - encontrados)))
     elif fuente == 'renamu':
         enlaces = []
@@ -282,7 +284,9 @@ def cargar(db, bronze, fuente, nombre, origen, alternativo):
 def main():
     parser = argparse.ArgumentParser(description='Ingesta municipal en SQLite')
     parser.add_argument('--fuente', choices=['todas', *SLUGS, 'renamu', 'categorias'], default='todas')
-    parser.add_argument('--anio', action='append', help='Año SIAF. Repetible. Predeterminado: 2022.')
+    periodo = parser.add_mutually_exclusive_group()
+    periodo.add_argument('--anio', action='append', help='Año SIAF. Repetible. Predeterminado: 2022.')
+    periodo.add_argument('--todos-anios', action='store_true', help='Todos los años mensuales que publique SIAF.')
     parser.add_argument('--renamu', action='append', help='CSV/ZIP local o enlace HTTPS de RENAMU.')
     parser.add_argument('--categorias', default=str(Path(__file__).with_name('CategoriasMunicipalidades.csv')))
     parser.add_argument('--directorio', type=Path, default=Path('datos'))
@@ -299,12 +303,13 @@ def main():
     fuentes = [*SLUGS, 'renamu', 'categorias'] if args.fuente == 'todas' else [args.fuente]
     if args.sin_categorias and args.fuente == 'todas':
         fuentes.remove('categorias')
+    anios = None if args.todos_anios else set(args.anio or ['2022'])
     errores = 0
     for fuente in fuentes:
         manual = args.archivo or {'renamu': args.renamu, 'categorias': [args.categorias]}.get(fuente)
         try:
             logging.info('Consultando fuente %s', fuente)
-            lista = list(recursos(fuente, set(args.anio or ['2022']), manual))
+            lista = list(recursos(fuente, anios, manual))
             if not lista:
                 raise ValueError('La página no publicó enlaces CSV o ZIP detectables')
             for nombre, origen, alternativo in lista:

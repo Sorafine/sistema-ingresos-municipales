@@ -100,7 +100,7 @@ function pintarCargas(cargas) {
   const actual = cargas.find(f => f.id === carga) || cargas[0];
   elegirCarga(actual?.id || '');
   const opciones = cargas.map(f => {
-    const etiqueta = nombres[f.fuente] + (['siaf', 'todas'].includes(f.fuente) ? ' ' + f.anio : '');
+    const etiqueta = nombres[f.fuente] + (['siaf', 'todas'].includes(f.fuente) ? (f.anio === null ? ' · Todos los años' : ' ' + f.anio) : '');
     return new Option(`${fecha(f.inicio)} · ${etiqueta} · ${estados[f.estado]}`, f.id);
   });
   const historial = $('historial');
@@ -232,7 +232,8 @@ $('formulario').addEventListener('submit', async e => {
   informar(null);
   try {
     const respuesta = await api('cargas', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({fuente: $('fuente').value, anio: Number($('anio').value)})});
+      body: JSON.stringify({fuente: $('fuente').value, anio: Number($('anio').value),
+        todos_anios: !$('todos-anios').disabled && $('todos-anios').checked})});
     elegirCarga(respuesta.id);
     await actualizar();
   } catch (error) {
@@ -241,8 +242,15 @@ $('formulario').addEventListener('submit', async e => {
     enviando = false;
   }
 });
+function ajustarPeriodo() {
+  const usaSiaf = ['siaf', 'todas'].includes($('fuente').value);
+  $('todos-anios').disabled = !usaSiaf;
+  $('opcion-todos-anios').hidden = !usaSiaf;
+  $('anio').disabled = !usaSiaf || $('todos-anios').checked;
+}
+$('todos-anios').addEventListener('change', ajustarPeriodo);
 $('fuente').addEventListener('change', () => {
-  $('anio').disabled = !['siaf', 'todas'].includes($('fuente').value);
+  ajustarPeriodo();
   $('ayuda-carga').textContent = $('fuente').value === 'categorias'
     ? 'Carga la clasificación oficial del MEF para 2022 incluida en el proyecto.'
     : 'El año solo aplica a SIAF. RENAMU usa la edición 2022.';
@@ -267,4 +275,5 @@ async function sondear() {
     setTimeout(sondear, 2200);
   }
 }
+ajustarPeriodo();
 sondear();

@@ -25,7 +25,7 @@ python ingesta.py
 python exportar.py
 ```
 
-La primera ejecución toma SIAF 2022 para coincidir con RENAMU 2022. Agrega años con `--anio 2022 --anio 2025`. El catálogo del MEF se consulta en cada ejecución y se prioriza el ZIP publicado. SIAF usa un archivo mensual por año; las descargas diarias y los diccionarios quedan fuera de la ingesta automática. SISMEPRE carga los conjuntos de datos de su catálogo. Las descargas históricas pueden ocupar cientos de MB de disco.
+La primera ejecución toma SIAF 2022 para coincidir con RENAMU 2022. Agrega años con `--anio 2022 --anio 2025`. Para descargar todo el histórico mensual publicado, activa **Todos los años disponibles** en el panel o ejecuta `py ingesta.py --fuente siaf --todos-anios`. Omite `--fuente siaf` para cargar también las demás fuentes. El histórico completo puede tardar y requiere varios GB de espacio. RENAMU y la clasificación incluida corresponden a 2022. El catálogo del MEF se consulta en cada ejecución y se prioriza el ZIP publicado. SIAF usa un archivo mensual por año; las descargas diarias y los diccionarios quedan fuera de la ingesta automática. SISMEPRE carga los conjuntos de datos de su catálogo. Las descargas históricas pueden ocupar cientos de MB de disco.
 
 Si la descarga oficial de RENAMU falla, pasa uno o más archivos directos con `--renamu RENAMU.csv` o con `--fuente renamu --archivo RENAMU.zip`. Para cargar solo la clasificación incluida, ejecuta `python ingesta.py --fuente categorias`. Puedes sustituirla con `--fuente categorias --categorias ruta/al/archivo.csv`. Los recursos locales también se pueden proporcionar con `--archivo` cuando se elige una única fuente.
 
