@@ -8,6 +8,7 @@ import re
 import shutil
 import sqlite3
 import tempfile
+import time
 import unicodedata
 import zipfile
 from contextlib import contextmanager
@@ -89,7 +90,20 @@ def descargar(origen, alternativo, destino):
             with abrir(url) as respuesta, destino.open('wb') as salida:
                 if respuesta.headers.get_content_type() in {'text/html', 'application/json'}:
                     raise ValueError('Se recibió una página o JSON en lugar de un archivo')
-                shutil.copyfileobj(respuesta, salida, length=1024 * 1024)
+                total = respuesta.headers.get('Content-Length', '')
+                descargado = 0
+                ultimo = time.monotonic()
+                while bloque := respuesta.read(1024 * 1024):
+                    salida.write(bloque)
+                    descargado += len(bloque)
+                    ahora = time.monotonic()
+                    if ahora - ultimo >= 5:
+                        if total.isdigit() and int(total):
+                            logging.info('Descarga: %.1f%% (%.1f MB)', 100 * descargado / int(total),
+                                         descargado / 1_000_000)
+                        else:
+                            logging.info('Descarga: %.1f MB recibidos', descargado / 1_000_000)
+                        ultimo = ahora
             return
         except (OSError, ValueError) as exc:
             error = exc
@@ -272,6 +286,7 @@ def main():
     parser.add_argument('--renamu', action='append', help='CSV/ZIP local o enlace HTTPS de RENAMU.')
     parser.add_argument('--categorias', default='CategoriasMunicipalidades.csv')
     parser.add_argument('--directorio', type=Path, default=Path('datos'))
+    parser.add_argument('--sin-categorias', action='store_true', help='Omite categorías al cargar todas las fuentes.')
     parser.add_argument('--archivo', action='append', help='Sobrescribe el catálogo de una fuente específica.')
     args = parser.parse_args()
     if args.archivo and args.fuente == 'todas':
@@ -282,15 +297,19 @@ def main():
     db = sqlite3.connect(args.directorio / 'municipal.db', timeout=60)
     db.executescript(Path(__file__).with_name('modelo.sql').read_text(encoding='utf-8'))
     fuentes = [*SLUGS, 'renamu', 'categorias'] if args.fuente == 'todas' else [args.fuente]
+    if args.sin_categorias and args.fuente == 'todas':
+        fuentes.remove('categorias')
     errores = 0
     for fuente in fuentes:
         manual = args.archivo or {'renamu': args.renamu, 'categorias': [args.categorias]}.get(fuente)
         try:
+            logging.info('Consultando fuente %s', fuente)
             lista = list(recursos(fuente, set(args.anio or ['2022']), manual))
             if not lista:
                 raise ValueError('La página no publicó enlaces CSV o ZIP detectables')
             for nombre, origen, alternativo in lista:
                 try:
+                    logging.info('Descargando y validando %s', nombre)
                     cargar(db, bronze, fuente, nombre, origen, alternativo)
                 except (OSError, ValueError, csv.Error, sqlite3.Error, zipfile.BadZipFile, StopIteration) as exc:
                     errores += 1

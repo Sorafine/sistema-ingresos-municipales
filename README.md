@@ -1,5 +1,21 @@
 # Presupuesto y ejecución de ingresos municipales
 
+## Abrir el panel web
+
+Desde la terminal de Visual Studio, en la carpeta del repositorio, ejecuta:
+
+```powershell
+py servidor.py
+```
+
+Abre http://127.0.0.1:8765 en tu navegador. Si tu equipo usa el comando `python`, ejecuta `python servidor.py`. El panel y el backend usan Python 3.11 o posterior y su biblioteca estándar.
+
+- **Actividad** inicia cargas, muestra mensajes de descarga y validación y conserva el historial de ejecuciones.
+- **Datos y calidad** muestra archivos, filas cargadas, excluidas y rechazadas. Puedes abrir y paginar los registros y consultar el motivo de cada rechazo.
+- **Ingresos SIAF** muestra PIA, PIM, recaudación, ejecución, serie mensual y ranking municipal por año fiscal.
+
+El panel reutiliza `datos/municipal.db`. Puedes cargar las tres fuentes públicas juntas. Para categorías, coloca `CategoriasMunicipalidades.csv` junto a `ingesta.py` y elige **Categorías municipales**. Mantén la terminal abierta mientras ejecutas una carga. El servidor solo escucha en el equipo donde se ejecuta.
+
 ## Ingesta
 
 Requiere Python 3.11 o posterior. Ejecuta los comandos desde este directorio.

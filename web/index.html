@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102326">
+  <title>Ingresos Municipales</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand"><span class="mark" aria-hidden="true">▥</span><strong>Ingresos Municipales</strong><span class="connection" id="conexion" role="status">Conectando…</span></div>
+  </header>
+  <main class="wrap">
+    <div class="heading"><div><h1>Panel de ingesta</h1><p>Supervisa las cargas y consulta los datos de las municipalidades.</p></div></div>
+    <nav id="navegacion" aria-label="Secciones">
+      <button data-seccion="actividad" aria-current="page">Actividad</button>
+      <button data-seccion="datos">Datos y calidad</button>
+      <button data-seccion="ingresos">Ingresos SIAF</button>
+    </nav>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section id="actividad">
+      <div class="metricas" id="metricas"></div>
+      <div class="rejilla">
+        <section class="panel">
+          <h2>Nueva carga</h2>
+          <form id="formulario">
+            <label for="fuente">Fuente</label>
+            <select id="fuente">
+              <option value="todas">Todas las fuentes públicas</option>
+              <option value="siaf">SIAF · Ingresos</option>
+              <option value="sismepre">SISMEPRE · Impuesto predial</option>
+              <option value="renamu">RENAMU · Registro municipal</option>
+              <option value="categorias">Categorías municipales</option>
+            </select>
+            <label for="anio">Año de SIAF</label>
+            <input id="anio" type="number" min="2009" max="2100" value="2022" required>
+            <p class="aux" id="ayuda-carga">El año solo aplica a SIAF. RENAMU usa la edición 2022.</p>
+            <button class="primario" id="ejecutar" type="submit">Iniciar carga</button>
+          </form>
+        </section>
+        <section class="panel consola">
+          <div class="titulo-consola"><h2>Registro de ejecución</h2><span id="estado" class="estado">Sin actividad</span></div>
+          <label for="historial">Ejecución</label>
+          <select id="historial"><option value="">Sin ejecuciones</option></select>
+          <pre id="eventos" tabindex="0">Los mensajes de la carga aparecerán aquí.</pre>
+        </section>
+      </div>
+      <section class="panel fuentes"><h2>Fuentes cargadas</h2><div id="fuentes" class="tabla"></div></section>
+    </section>
+    <section id="datos" hidden>
+      <section class="panel"><h2>Archivos procesados</h2><div id="archivos" class="tabla"></div></section>
+      <section class="panel fuentes" id="detalle" hidden>
+        <h2 id="titulo-detalle">Registros</h2>
+        <div class="acciones"><button id="filas" aria-pressed="true">Filas cargadas</button><button id="rechazos" aria-pressed="false">Rechazos</button></div>
+        <div class="tabla" id="registros" tabindex="0" aria-label="Registros del archivo"></div>
+        <div class="paginador"><button id="previa">Anterior</button><span id="pagina"></span><button id="siguiente">Siguiente</button></div>
+      </section>
+    </section>
+    <section id="ingresos" hidden>
+      <div class="filtro"><label for="anio-ingresos">Año fiscal</label><select id="anio-ingresos"></select></div>
+      <div id="indicadores" class="metricas"></div>
+      <section class="panel"><h2>Recaudación mensual</h2><div id="grafico"></div></section>
+      <section class="panel fuentes"><h2>Municipalidades con mayor recaudación</h2><div id="ranking" class="tabla"></div></section>
+    </section>
+  </main>
+</body>
+</html>
