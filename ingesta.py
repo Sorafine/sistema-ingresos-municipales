@@ -284,7 +284,7 @@ def main():
     parser.add_argument('--fuente', choices=['todas', *SLUGS, 'renamu', 'categorias'], default='todas')
     parser.add_argument('--anio', action='append', help='Año SIAF. Repetible. Predeterminado: 2022.')
     parser.add_argument('--renamu', action='append', help='CSV/ZIP local o enlace HTTPS de RENAMU.')
-    parser.add_argument('--categorias', default='CategoriasMunicipalidades.csv')
+    parser.add_argument('--categorias', default=str(Path(__file__).with_name('CategoriasMunicipalidades.csv')))
     parser.add_argument('--directorio', type=Path, default=Path('datos'))
     parser.add_argument('--sin-categorias', action='store_true', help='Omite categorías al cargar todas las fuentes.')
     parser.add_argument('--archivo', action='append', help='Sobrescribe el catálogo de una fuente específica.')

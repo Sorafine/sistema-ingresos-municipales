@@ -14,7 +14,7 @@ Abre http://127.0.0.1:8765 en tu navegador. Si tu equipo usa el comando `python`
 - **Datos y calidad** muestra archivos, filas cargadas, excluidas y rechazadas. Puedes abrir y paginar los registros y consultar el motivo de cada rechazo.
 - **Ingresos SIAF** muestra PIA, PIM, recaudación, ejecución, serie mensual y ranking municipal por año fiscal.
 
-El panel reutiliza `datos/municipal.db`. Puedes cargar las tres fuentes públicas juntas. Para categorías, coloca `CategoriasMunicipalidades.csv` junto a `ingesta.py` y elige **Categorías municipales**. Mantén la terminal abierta mientras ejecutas una carga. El servidor solo escucha en el equipo donde se ejecuta.
+El panel reutiliza `datos/municipal.db`. La opción **Todas las fuentes y categorías** carga SIAF, SISMEPRE, RENAMU y la clasificación incluida. Para agregar la clasificación a una base ya cargada, elige **Categorías municipales**. Mantén la terminal abierta mientras ejecutas una carga. El servidor solo escucha en el equipo donde se ejecuta.
 
 ## Ingesta
 
@@ -27,9 +27,15 @@ python exportar.py
 
 La primera ejecución toma SIAF 2022 para coincidir con RENAMU 2022. Agrega años con `--anio 2022 --anio 2025`. El catálogo del MEF se consulta en cada ejecución y se prioriza el ZIP publicado. SIAF usa un archivo mensual por año; las descargas diarias y los diccionarios quedan fuera de la ingesta automática. SISMEPRE carga los conjuntos de datos de su catálogo. Las descargas históricas pueden ocupar cientos de MB de disco.
 
-Si la descarga oficial de RENAMU falla, pasa uno o más archivos directos con `--renamu RENAMU.csv` o con `--fuente renamu --archivo RENAMU.zip`. Para categorías, coloca el CSV del curso al lado del programa o pasa `--fuente categorias --categorias ruta/al/archivo.csv`. Los recursos locales también se pueden proporcionar con `--archivo` cuando se elige una única fuente.
+Si la descarga oficial de RENAMU falla, pasa uno o más archivos directos con `--renamu RENAMU.csv` o con `--fuente renamu --archivo RENAMU.zip`. Para cargar solo la clasificación incluida, ejecuta `python ingesta.py --fuente categorias`. Puedes sustituirla con `--fuente categorias --categorias ruta/al/archivo.csv`. Los recursos locales también se pueden proporcionar con `--archivo` cuando se elige una única fuente.
 
 Cada recurso se confirma por separado. Un error de fuente devuelve código de salida 1 y los recursos completados siguen disponibles. Consulta el registro de la consola para identificar cuáles requieren otro intento.
+
+## Clasificación municipal
+
+El archivo `CategoriasMunicipalidades.csv` se extrajo de la relación de municipalidades por UBIGEO del **Anexo D del Decreto Supremo N.° 366-2021-EF**, correspondiente al Programa de Incentivos de 2022. Contiene 1.888 códigos únicos con las categorías A (74), B (122), C (42), D (129), E (378), F (509) y G (634). [Publicación oficial del MEF](https://www.gob.pe/institucion/mef/normas-legales/2570978-366-2021-ef)
+
+`gold_categorias_municipales.csv` exporta la clasificación y el SEC_EJEC cuando existe una equivalencia unívoca de SIAF para el mismo año y UBIGEO. Conserva las categorías sin correspondencia con SEC_EJEC vacío. Para combinar varios años, utiliza claves compuestas de año y SEC_EJEC para SIAF y de año y UBIGEO para RENAMU. Importa ambos códigos como texto. Las filas inválidas o con categorías contradictorias para el mismo año y UBIGEO quedan fuera de esta exportación Gold.
 
 ## Arquitectura y calidad
 
@@ -62,7 +68,7 @@ Ejecuta `python exportar.py` después de la ingesta e importa los CSV UTF-8 desd
 | 3. Comparación municipal | Barras por municipalidad y matriz con PIM, recaudado, brecha y ejecución. Filtros de año y departamento. |
 | 4. Composición del ingreso | Barras por fuente de financiamiento y genérica. Incluye subtotal anual y participación por fuente. |
 | 5. Impuesto predial | Tabla y tendencia de recaudación predial SISMEPRE por municipio. Filtra año de aplicación, período, formulario y año estadístico antes de sumar. Valida la granularidad y códigos especiales del mes estadístico, incluidos los registros con mes 13. |
-| 6. Perfil y categorías | Matriz de ejecución por categoría y municipio, con variables de RENAMU. Incluye tarjetas de cobertura de cruce y conteos de rechazos. Activa la dimensión cuando tengas los CSV y las llaves validadas. |
+| 6. Perfil y categorías | Matriz de ejecución por categoría y municipio, con variables de RENAMU. Incluye tarjetas de cobertura de cruce y conteos de rechazos. Usa la dimensión exportada y revisa la cobertura del cruce. |
 
 Medidas DAX para SIAF:
 

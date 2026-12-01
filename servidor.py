@@ -85,8 +85,6 @@ class Panel:
     def ejecutar(self, carga, fuente, anio):
         comando = [sys.executable, '-u', '-X', 'utf8', str(RAIZ / 'ingesta.py'),
                    '--fuente', fuente, '--anio', str(anio), '--directorio', str(self.datos)]
-        if fuente == 'todas':
-            comando.append('--sin-categorias')
         codigo = 1
         with closing(self.conectar_historial()) as db:
             try:

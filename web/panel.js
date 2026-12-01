@@ -1,7 +1,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const nombres = {todas: 'Fuentes públicas', siaf: 'SIAF', sismepre: 'SISMEPRE', renamu: 'RENAMU', categorias: 'Categorías'};
+const nombres = {todas: 'Todas las fuentes', siaf: 'SIAF', sismepre: 'SISMEPRE', renamu: 'RENAMU', categorias: 'Categorías'};
 const estados = {en_curso: 'En curso', completada: 'Completada', con_errores: 'Con errores', interrumpida: 'Interrumpida'};
 const numero = new Intl.NumberFormat('es-PE');
 const soles = new Intl.NumberFormat('es-PE', {style: 'currency', currency: 'PEN', maximumFractionDigits: 2});
@@ -244,7 +244,7 @@ $('formulario').addEventListener('submit', async e => {
 $('fuente').addEventListener('change', () => {
   $('anio').disabled = !['siaf', 'todas'].includes($('fuente').value);
   $('ayuda-carga').textContent = $('fuente').value === 'categorias'
-    ? 'Coloca CategoriasMunicipalidades.csv junto a ingesta.py antes de iniciar.'
+    ? 'Carga la clasificación oficial del MEF para 2022 incluida en el proyecto.'
     : 'El año solo aplica a SIAF. RENAMU usa la edición 2022.';
 });
 $('historial').addEventListener('change', e => {

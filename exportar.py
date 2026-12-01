@@ -42,6 +42,34 @@ def exportar_equivalencias(db, salida):
     exportar(db, 'gold_equivalencias', salida / 'gold_equivalencias.csv')
 
 
+def exportar_categorias(db, salida):
+    db.execute('CREATE TEMP TABLE clasificacion (anio TEXT, ubigeo TEXT, categoria TEXT)')
+    for (tabla,) in db.execute("SELECT tabla FROM control_archivos WHERE fuente='categorias'"):
+        if not re.fullmatch('[a-z0-9_]+', tabla):
+            raise ValueError(f'Identificador de tabla inválido: {tabla}')
+        campos = {fila[1] for fila in db.execute(f'PRAGMA table_info("{tabla}")')}
+        if not {'anio', 'ubigeo', 'categoria'} <= campos:
+            continue
+        db.execute(f"""
+            INSERT INTO clasificacion
+            SELECT trim(anio), trim(ubigeo), upper(trim(categoria)) FROM "{tabla}"
+            WHERE trim(anio) GLOB '[0-9][0-9][0-9][0-9]'
+              AND length(trim(ubigeo))=6 AND trim(ubigeo) NOT GLOB '*[^0-9]*'
+              AND upper(trim(categoria)) IN ('A','B','C','D','E','F','G')
+        """)
+    db.execute("""
+        CREATE TEMP VIEW gold_categorias_municipales AS
+        SELECT c.anio, c.ubigeo, e.sec_ejec, c.categoria
+        FROM (
+            SELECT anio, ubigeo, MIN(categoria) AS categoria
+            FROM clasificacion GROUP BY anio, ubigeo HAVING COUNT(DISTINCT categoria)=1
+        ) c
+        LEFT JOIN gold_equivalencias e USING (anio, ubigeo)
+        ORDER BY c.anio, c.ubigeo
+    """)
+    exportar(db, 'gold_categorias_municipales', salida / 'gold_categorias_municipales.csv')
+
+
 def main():
     parser = argparse.ArgumentParser(description='Exporta tablas para importar en Power BI')
     parser.add_argument('--base', type=Path, default=Path('datos/municipal.db'))
@@ -53,6 +81,7 @@ def main():
         for vista in ('gold_ingresos_mensuales', 'gold_calidad'):
             exportar(db, vista, args.salida / f'{vista}.csv')
         exportar_equivalencias(db, args.salida)
+        exportar_categorias(db, args.salida)
         consulta = """SELECT tabla, fuente, archivo FROM control_archivos
                       WHERE fuente IN ('renamu','categorias')
                          OR (fuente='sismepre' AND archivo='rentas_esat_estadistica_atm.csv')"""
